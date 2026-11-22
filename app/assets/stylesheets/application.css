@@ -561,3 +561,22 @@ select, input, textarea { max-width: 100%; }
 .tiny { font-size: 9px; color: #555; }
 .thumb { width: 48px; height: 32px; object-fit: cover; border-radius: 4px; vertical-align: middle; margin-right: .5rem; }
 .preview { max-width: 240px; max-height: 120px; object-fit: contain; border: 1px solid var(--border); border-radius: 6px; display: block; margin-bottom: .4rem; background: #fff; }
+
+/* Searchable selects (searchable_selects.js) */
+.searchable { position: relative; min-width: 0; }
+.searchable-native { position: absolute !important; inset: 0; opacity: 0; pointer-events: none; width: 100% !important; height: 100%; }
+.searchable-input { width: 100%; padding-right: 2rem; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 55%, calc(100% - 11px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+.searchable.invalid .searchable-input { outline: 2px solid var(--danger); }
+.searchable-list { position: absolute; left: 0; right: 0; top: calc(100% + 2px); z-index: 30; margin: 0; padding: .25rem 0; list-style: none;
+  max-height: 320px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 18px rgb(0 0 0 / .15); min-width: 240px; }
+.searchable-option { padding: .4rem .75rem; cursor: pointer; }
+.searchable-option.active, .searchable-option:hover { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.searchable-option[aria-selected="true"] { font-weight: 600; }
+.searchable-group { padding: .45rem .75rem .15rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.searchable-empty { padding: .5rem .75rem; color: var(--muted); }
+.line-form > .searchable { flex: 2 1 220px; }
+.inline-form > .searchable, .filters > .searchable { flex: 1 1 200px; }
+@media (max-width: 900px) {
+  .line-form > .searchable { flex: 1 1 100%; }
+}
