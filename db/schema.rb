@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_20_184000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -281,6 +281,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_184000) do
     t.datetime "updated_at", null: false
     t.index ["author_id"], name: "index_notes_on_author_id"
     t.index ["notable_type", "notable_id"], name: "index_notes_on_notable"
+  end
+
+  create_table "order_files", force: :cascade do |t|
+    t.bigint "work_order_id", null: false
+    t.bigint "created_by_id"
+    t.integer "kind", default: 0, null: false
+    t.string "caption"
+    t.boolean "visible_to_client", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_order_files_on_created_by_id"
+    t.index ["work_order_id"], name: "index_order_files_on_work_order_id"
   end
 
   create_table "part_analogs", force: :cascade do |t|
@@ -635,6 +647,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_184000) do
     t.integer "otp_last_timestep"
     t.jsonb "otp_backup_codes", default: [], null: false
     t.boolean "manage_site", default: false, null: false
+    t.boolean "view_clients", default: false, null: false
+    t.boolean "export_data", default: false, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
@@ -736,11 +750,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_184000) do
     t.bigint "warranty_of_id"
     t.integer "vat_rate"
     t.boolean "vat_included", default: true, null: false
+    t.string "public_token"
+    t.datetime "client_approved_at"
+    t.decimal "client_approved_total", precision: 12, scale: 2
+    t.string "client_approved_digest"
+    t.string "client_approved_ip"
     t.index ["advisor_id"], name: "index_work_orders_on_advisor_id"
     t.index ["client_id"], name: "index_work_orders_on_client_id"
     t.index ["complexity_level_id"], name: "index_work_orders_on_complexity_level_id"
     t.index ["created_by_id"], name: "index_work_orders_on_created_by_id"
     t.index ["mechanic_id"], name: "index_work_orders_on_mechanic_id"
+    t.index ["public_token"], name: "index_work_orders_on_public_token", unique: true
     t.index ["status"], name: "index_work_orders_on_status"
     t.index ["vehicle_id"], name: "index_work_orders_on_vehicle_id"
     t.index ["warranty_of_id"], name: "index_work_orders_on_warranty_of_id"
@@ -776,6 +796,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_184000) do
   add_foreign_key "leads", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "leads", "work_orders", on_delete: :nullify
   add_foreign_key "notes", "users", column: "author_id", on_delete: :nullify
+  add_foreign_key "order_files", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "order_files", "work_orders", on_delete: :cascade
   add_foreign_key "part_analogs", "parts", column: "analog_id", on_delete: :cascade
   add_foreign_key "part_analogs", "parts", on_delete: :cascade
   add_foreign_key "parts", "catalog_categories", column: "category_id", on_delete: :nullify

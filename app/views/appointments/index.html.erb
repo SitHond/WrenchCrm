@@ -49,7 +49,7 @@
             style: "grid-column: #{calendar_column_index(columns, appointment) + 2}; grid-row: #{rows[0]} / span #{rows[1]};" do %>
         <strong><%= appointment_time_range(appointment) %></strong>
         <span><%= appointment.vehicle.label %></span>
-        <span class="muted"><%= appointment.client.display_name %></span>
+        <span class="muted"><%= client_label(appointment.client) %></span>
         <% if appointment.mechanic %><span class="muted"><%= appointment.mechanic.name %></span><% end %>
       <% end %>
     <% end %>

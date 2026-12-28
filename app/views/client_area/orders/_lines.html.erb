@@ -1,0 +1,15 @@
+<table class="site-prices">
+  <tbody>
+    <% lines.each do |line| %>
+      <tr>
+        <td>
+          <%= line.name %>
+          <span class="site-muted small">× <%= number(line.quantity) %></span>
+          <% if line.try(:client_supplied?) %><span class="site-muted small">(<%= WorkOrderPart.human_attribute_name(:client_supplied).downcase %>)</span><% end %>
+          <% if line.warranty? %><div class="site-muted small"><%= t("warranty.short", text: warranty_text(line)) %></div><% end %>
+        </td>
+        <td class="site-price"><%= money(line.total) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

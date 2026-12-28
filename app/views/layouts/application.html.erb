@@ -32,16 +32,19 @@
           <%= link_to tasks_path, class: [ "nav-link", ("active" if request.path.start_with?(tasks_path)) ] do %>
             <%= t("nav.tasks") %><% if my_due_tasks_count.positive? %> <span class="nav-badge"><%= my_due_tasks_count %></span><% end %>
           <% end %>
+          <% if can?(:view_clients) %>
           <%= link_to leads_path, class: [ "nav-link", ("active" if request.path.start_with?(leads_path)) ] do %>
             <%= t("nav.leads") %><% if (fresh_leads = Lead.fresh.count).positive? %> <span class="nav-badge"><%= fresh_leads %></span><% end %>
+          <% end %>
           <% end %>
           <%= nav_link t("nav.work_orders"), work_orders_path %>
           <%= nav_link t("nav.appointments"), appointments_path %>
           <%= nav_link t("nav.calendar"), calendar_path %>
-          <%= nav_link t("nav.clients"), clients_path %>
-          <%= nav_link t("nav.reminders"), service_reminders_path %>
+          <%= nav_link t("nav.clients"), clients_path if can?(:view_clients) %>
+          <%= nav_link t("nav.reminders"), service_reminders_path if can?(:view_clients) %>
           <%= nav_link t("nav.vehicles"), vehicles_path %>
           <%= nav_link t("nav.sales"), sales_path %>
+          <%= nav_link t("nav.debts"), debts_path if see_debts? %>
           <div class="nav-section"><%= t("nav.stock") %></div>
           <%= nav_link t("nav.parts"), parts_path %>
           <%= nav_link t("nav.purchase_receipts"), purchase_receipts_path %>
@@ -91,8 +94,10 @@
       <%= link_to appointments_path, class: [ "tab-item", ("active" if request.path.start_with?(appointments_path)) ] do %>
         <span class="tab-icon">🗓</span><span><%= t("nav.appointments") %></span>
       <% end %>
+      <% if can?(:view_clients) %>
       <%= link_to clients_path, class: [ "tab-item", ("active" if request.path.start_with?(clients_path)) ] do %>
         <span class="tab-icon">👤</span><span><%= t("nav.clients") %></span>
+      <% end %>
       <% end %>
       <button type="button" class="tab-item" data-action="nav#toggle">
         <span class="tab-icon">☰</span><span><%= t("nav.more") %></span>

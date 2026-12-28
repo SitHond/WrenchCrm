@@ -580,3 +580,18 @@ select, input, textarea { max-width: 100%; }
 @media (max-width: 900px) {
   .line-form > .searchable { flex: 1 1 100%; }
 }
+
+/* Photos and documents of a work order */
+.file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .9rem; margin-bottom: 1rem; }
+.file-card { margin: 0; min-width: 0; }
+.file-card figcaption { margin-top: .35rem; overflow-wrap: anywhere; }
+.file-thumb { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.file-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.file-icon { font-weight: 700; color: var(--muted); }
+.file-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.link-field { flex: 1 1 260px; min-width: 0; }
+.refund { margin-top: .75rem; }
+.refund .inline-form { margin-top: .5rem; }
+.print-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.print-photos figure { margin: 0; break-inside: avoid; }
+.print-photos img { width: 100%; max-height: 60mm; object-fit: contain; }

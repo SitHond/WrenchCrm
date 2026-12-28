@@ -1,5 +1,5 @@
 class User < ApplicationRecord
-  PERMISSIONS = %i[manage_clients manage_orders manage_catalog manage_payments manage_finance view_reports manage_site delete_records].freeze
+  PERMISSIONS = %i[view_clients manage_clients manage_orders manage_catalog manage_payments manage_finance view_reports manage_site delete_records export_data].freeze
   LOCALES = %w[ru en].freeze
 
   include TwoFactor
@@ -21,6 +21,11 @@ class User < ApplicationRecord
 
   PERMISSIONS.each do |permission|
     define_method(:"can_#{permission}?") { active? && (admin? || public_send(permission)) }
+  end
+
+  # Editing clients makes no sense without seeing them.
+  def can_view_clients?
+    active? && (admin? || view_clients? || manage_clients?)
   end
 
   def record_login!

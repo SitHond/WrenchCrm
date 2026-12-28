@@ -17,6 +17,16 @@ Rails.application.routes.draw do
     end
   end
 
+  # The customer's order page by a secret link: only when a domain is set up.
+  constraints(ClientLink) do
+    scope "order/:token", controller: "client_area/orders" do
+      get "/", action: :show, as: :client_order
+      post "approve", action: :approve, as: :approve_client_order
+      get "documents/:doc", action: :document, as: :client_order_document
+      get "files/:id", action: :file, as: :client_order_file
+    end
+  end
+
   constraints(CrmHost) do
     resource :session, only: %i[ new create destroy ] do
       get :two_factor
@@ -52,7 +62,11 @@ Rails.application.routes.draw do
       resources :work_order_parts, only: %i[ create update destroy ] do
         patch :approve, on: :member
       end
-      resources :payments, only: %i[ create destroy ]
+      resources :payments, only: %i[ create destroy ] do
+        post :refund, on: :collection
+      end
+      resources :order_files, only: %i[ show create update destroy ]
+      resource :client_link, only: %i[ create destroy ]
       resources :notes, only: :create
     end
     resources :appointments do
@@ -94,6 +108,7 @@ Rails.application.routes.draw do
       post :from_reorder, on: :collection
       resources :purchase_receipt_lines, only: %i[ create update destroy ]
     end
+    resources :debts, only: :index
     resources :sales, only: %i[ index show new create destroy ]
     resources :cash_operations, only: %i[ index new create destroy ] do
       post :transfer, on: :collection

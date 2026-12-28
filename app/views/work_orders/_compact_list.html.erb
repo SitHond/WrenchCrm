@@ -4,7 +4,7 @@
       <li>
         <%= link_to "№ #{order.number}", order %>
         <span><%= order.vehicle.label %></span>
-        <span class="muted"><%= order.client.display_name %></span>
+        <span class="muted"><%= client_label(order.client) %></span>
         <% if order.promised_at && order.unfinished? %>
           <span class="muted <%= "danger" if order.promised_at.past? %>"><%= l(order.promised_at, format: :short) %></span>
         <% end %>

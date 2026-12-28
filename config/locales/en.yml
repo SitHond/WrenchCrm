@@ -219,7 +219,7 @@ en:
       edit: "User %{name}"
       permissions: "Permissions"
       reset_password: "New password (leave empty to keep)"
-      admin_hint: "Admins have every permission. Every user can view records."
+      admin_hint: "Admins have every permission. Without \"View clients\" a user sees work orders and vehicles, but not client names and contacts."
       cannot_delete_self: "You can't delete your own account."
   activerecord:
     errors:

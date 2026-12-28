@@ -21,7 +21,7 @@
               <%= order.vehicle.title %>
               <% if order.vehicle.plate_number %><span class="plate"><%= order.vehicle.plate_number %></span><% end %>
             </td>
-            <% if show_client %><td><%= order.client.display_name %></td><% end %>
+            <% if show_client %><td><%= client_label(order.client) %></td><% end %>
             <td><%= status_badge(order) %></td>
             <td class="num"><%= money(order.total) %></td>
           </tr>

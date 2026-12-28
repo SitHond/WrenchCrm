@@ -1,5 +1,6 @@
 class ClientsController < ApplicationController
   before_action :set_client, only: %i[ show edit update destroy ]
+  require_permission :view_clients
   require_permission :manage_clients, only: %i[ new create edit update ]
   require_permission :delete_records, only: :destroy
 
@@ -11,6 +12,9 @@ class ClientsController < ApplicationController
     respond_to do |format|
       format.html { @pagy, @clients = pagy(scope.ordered.includes(:vehicles), limit: 25) }
       format.csv do
+        require_permission(:export_data)
+        next if performed?
+
         attr = ->(name) { Client.human_attribute_name(name) }
         send_csv("clients", [ attr[:name], attr[:kind], attr[:phone], attr[:phone2], attr[:email], attr[:inn], attr[:address],
                               attr[:ad_source], attr[:vehicles], attr[:created_at] ],
@@ -26,6 +30,7 @@ class ClientsController < ApplicationController
     audit(:view, @client)
     @work_orders = @client.work_orders.includes(:vehicle).limit(20)
     @consents = @client.consents.includes(:recorded_by, :withdrawn_by).order(given_at: :desc)
+    @debt = @client.debt
     @notes = @client.notes.visible_to(current_user).recent_first.includes(:author)
   end
 

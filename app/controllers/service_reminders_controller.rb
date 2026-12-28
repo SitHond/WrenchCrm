@@ -1,4 +1,5 @@
 class ServiceRemindersController < ApplicationController
+  require_permission :view_clients
   require_permission :manage_clients, except: :index
   before_action :set_reminder, only: %i[ update destroy contacted snooze ]
 

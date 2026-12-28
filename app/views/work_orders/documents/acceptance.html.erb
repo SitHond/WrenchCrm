@@ -29,6 +29,18 @@
     <p><%= t("documents.acceptance.no_client_parts") %></p>
   <% end %>
 
+  <% photos = @work_order.files.damage.with_attached_file %>
+  <% photos = photos.for_client if @client_view %>
+  <% photos = photos.select(&:image?) %>
+  <% if photos.any? %>
+    <h2><%= t("order_files.damage_photos") %></h2>
+    <div class="print-photos">
+      <% photos.each do |photo| %>
+        <figure><%= image_tag order_file_path(photo), alt: photo.title %><% if photo.caption.present? %><figcaption class="small"><%= photo.caption %></figcaption><% end %></figure>
+      <% end %>
+    </div>
+  <% end %>
+
   <p class="small"><%= t("documents.acceptance.note") %></p>
   <div class="signatures">
     <div><%= t("documents.acceptance.handed_over") %> ____________________<br><span class="muted"><%= @work_order.client.display_name %></span></div>

@@ -7,12 +7,11 @@
     <% if work_order.new_record? %>
       <div class="field">
         <%= form.label :vehicle_id %>
-        <%= form.grouped_collection_select :vehicle_id, Client.active.ordered.includes(:vehicles).select { |c| c.vehicles.any? },
-              :vehicles, :display_name, :id, :label, { include_blank: true }, required: true %>
+        <%= vehicle_select(form) %>
       </div>
-      <p class="hint"><%= t("work_orders.new_client_hint_html", link: link_to(t("clients.new"), new_client_path(with_vehicle: 1))) %></p>
+      <% if can?(:manage_clients) %><p class="hint"><%= t("work_orders.new_client_hint_html", link: link_to(t("clients.new"), new_client_path(with_vehicle: 1))) %></p><% end %>
     <% else %>
-      <p><%= link_to work_order.vehicle.label, work_order.vehicle %> · <%= link_to work_order.client.display_name, work_order.client %></p>
+      <p><%= link_to work_order.vehicle.label, work_order.vehicle %> · <%= client_link(work_order.client) %></p>
     <% end %>
     <div class="row">
       <div class="field"><%= form.label :mileage %><%= form.number_field :mileage, min: 0 %></div>

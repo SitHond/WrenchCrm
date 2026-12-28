@@ -30,7 +30,7 @@
             <% end %>
           </div>
           <div><%= order.vehicle.title %> <% if order.vehicle.plate_number %><span class="plate"><%= order.vehicle.plate_number %></span><% end %></div>
-          <div class="muted small"><%= order.client.display_name %><%= " · #{order.mechanic.name}" if order.mechanic %></div>
+          <div class="muted small"><%= client_label(order.client) %><%= " · #{order.mechanic.name}" if order.mechanic %></div>
           <% if can?(:manage_orders) %>
             <div class="board-card-actions">
               <% order.next_statuses.each do |next_status| %>

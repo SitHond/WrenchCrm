@@ -38,6 +38,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 
 Добавить домен позже: впишите в `.env` `CRM_HOST`, `SITE_HOST`, `RAILS_ASSUME_SSL=true`, `RAILS_FORCE_SSL=true`, для Caddy ещё `COMPOSE_PROFILES=domain` и `APP_BIND=127.0.0.1`, затем `docker compose up -d`.
 
+С доменом в заказ-наряде появляется блок «Страница клиента»: ссылка вида `https://gayka.ru/order/…`, по которой клиент видит статус, согласует смету и скачивает документы. Если задан только `CRM_HOST`, страница открывается на нём.
+
 Без домена сайт можно посмотреть по адресу `http://localhost:3000/site`. Содержимое сайта настраивается в CRM: раздел «Сайт».
 
 ## Повседневные команды

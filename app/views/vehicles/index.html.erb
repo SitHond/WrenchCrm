@@ -24,7 +24,7 @@
             <td><% if vehicle.plate_number %><span class="plate"><%= vehicle.plate_number %></span><% end %></td>
             <td class="mono"><%= vehicle.vin %></td>
             <td><%= t("vehicles.km", count: number_with_delimiter(vehicle.mileage)) if vehicle.mileage %></td>
-            <td><%= link_to vehicle.client.display_name, vehicle.client %></td>
+            <td><%= client_link(vehicle.client) %></td>
           </tr>
         <% end %>
       </tbody>

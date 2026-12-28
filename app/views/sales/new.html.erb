@@ -19,7 +19,7 @@
 
   <fieldset>
     <div class="row">
-      <div class="field"><%= form.label :client_id %><%= form.collection_select :client_id, Client.active.ordered, :id, :display_name, include_blank: t("sales.walk_in") %></div>
+      <% if can?(:view_clients) %><div class="field"><%= form.label :client_id %><%= form.collection_select :client_id, Client.active.ordered, :id, :display_name, include_blank: t("sales.walk_in") %></div><% end %>
       <div class="field"><%= form.label :payment_method %><%= form.select :payment_method, enum_options(Sale, :payment_method) %></div>
       <div class="field"><%= form.label :cash_account_id %><%= form.collection_select :cash_account_id, CashAccount.active.ordered, :id, :name, include_blank: t("sales.auto_account") %></div>
       <div class="field small"><%= form.label :discount_percent %><%= form.number_field :discount_percent, min: 0, max: 100, step: 0.5 %></div>

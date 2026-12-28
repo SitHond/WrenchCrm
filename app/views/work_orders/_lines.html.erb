@@ -23,7 +23,7 @@
                     <summary class="link-button"><%= t("work_orders.approve") %> ▾</summary>
                     <div class="dropdown-menu wide">
                       <%= form_with url: polymorphic_path([ :approve, @work_order, line ]), method: :patch, class: "inline-form compact pad" do |form| %>
-                        <%= form.select :approval_method, line.class.approval_methods.keys.map { |m| [ t("work_orders.approval_methods.#{m}"), m ] }, {}, aria: { label: t("work_orders.approval_method") } %>
+                        <%= form.select :approval_method, OrderLine::STAFF_APPROVAL_METHODS.map { |m| [ t("work_orders.approval_methods.#{m}"), m ] }, {}, aria: { label: t("work_orders.approval_method") } %>
                         <%= form.text_field :approval_note, placeholder: t("work_orders.approval_note"), aria: { label: t("work_orders.approval_note") } %>
                         <%= form.submit t("work_orders.approve"), class: "btn btn-primary" %>
                       <% end %>

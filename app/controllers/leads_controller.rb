@@ -1,5 +1,6 @@
 class LeadsController < ApplicationController
   before_action :set_lead, only: %i[ show edit update destroy move ]
+  require_permission :view_clients
   require_permission :manage_clients, except: %i[ index show board ]
 
   def index

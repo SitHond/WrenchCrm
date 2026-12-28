@@ -1,0 +1,75 @@
+<%= page_header t("debts.title") do %>
+  <%= csv_export_link if can?(:export_data) %>
+<% end %>
+
+<div class="stats">
+  <div class="stat"><span class="stat-value <%= "danger" if @report.total.positive? %>"><%= money(@report.total) %></span><span class="stat-label"><%= t("debts.total") %></span></div>
+  <div class="stat"><span class="stat-value <%= "danger" if @report.refunds_total.positive? %>"><%= money(@report.refunds_total) %></span><span class="stat-label"><%= t("debts.refunds_total") %></span></div>
+</div>
+
+<section class="card">
+  <h2><%= t("debts.debtors") %></h2>
+  <% if @report.rows.any? %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th><%= Client.model_name.human %></th>
+            <th><%= Client.human_attribute_name(:phone) %></th>
+            <th><%= t("nav.work_orders") %></th>
+            <th class="num"><%= t("debts.debt") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @report.rows.each do |row| %>
+            <tr>
+              <td><%= client_link(row.client) %></td>
+              <td><%= phone_link(row.client.phone) if can?(:view_clients) %></td>
+              <td>
+                <% row.orders.each do |order| %>
+                  <div>
+                    <%= link_to "№ #{order.number}", work_order_path(order, anchor: "payments") %>
+                    <span class="muted small"><%= order.vehicle.label %> · <%= l((order.closed_at || order.created_at).to_date) %> · <%= money(order.balance) %></span>
+                  </div>
+                <% end %>
+              </td>
+              <td class="num danger"><%= money(row.total) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="muted"><%= t("debts.none") %></p>
+  <% end %>
+</section>
+
+<section class="card">
+  <h2><%= t("debts.refunds") %></h2>
+  <% if @report.refunds.any? %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>№</th>
+            <th><%= Client.model_name.human %></th>
+            <th><%= Vehicle.model_name.human %></th>
+            <th class="num"><%= t("debts.to_refund") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @report.refunds.each do |order| %>
+            <tr>
+              <td><%= link_to order.number, work_order_path(order, anchor: "payments") %></td>
+              <td><%= client_link(order.client) %></td>
+              <td><%= order.vehicle.label %></td>
+              <td class="num danger"><%= money(order.paid_total) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="muted"><%= t("debts.no_refunds") %></p>
+  <% end %>
+</section>

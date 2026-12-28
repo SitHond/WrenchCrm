@@ -4,7 +4,7 @@ class CashOperation < ApplicationRecord
 
   enum :kind, {
     client_payment: 0, sale: 1, salary: 2, supplier_payment: 3,
-    expense: 4, other_income: 5, transfer: 6
+    expense: 4, other_income: 5, transfer: 6, client_refund: 7
   }
 
   belongs_to :cash_account

@@ -67,6 +67,33 @@ module ApplicationHelper
     permission == :admin ? current_user&.admin? : current_user&.public_send(:"can_#{permission}?")
   end
 
+  # Client's name for people allowed to see it.
+  def client_label(client)
+    can?(:view_clients) ? client.display_name : t("clients.hidden")
+  end
+
+  def client_link(client)
+    can?(:view_clients) ? link_to(client.display_name, client) : tag.span(t("clients.hidden"), class: "muted")
+  end
+
+  def see_debts?
+    can?(:manage_payments) || can?(:manage_finance) || can?(:view_reports)
+  end
+
+  def vehicle_select(form)
+    if can?(:view_clients)
+      form.grouped_collection_select :vehicle_id, Client.active.ordered.includes(:vehicles).select { |c| c.vehicles.any? },
+        :vehicles, :display_name, :id, :label, { include_blank: true }, required: true
+    else
+      form.collection_select :vehicle_id, Vehicle.where(client: Client.active).ordered, :id, :label, { include_blank: true }, required: true
+    end
+  end
+
+  # Where a photo or document is served from: the CRM or the customer's page.
+  def order_file_path(order_file)
+    @client_view ? client_order_file_path(params[:token], order_file) : work_order_order_file_path(order_file.work_order_id, order_file)
+  end
+
   def audit_subject_link(event)
     case event.subject
     when User then link_to(event.subject_label, edit_admin_user_path(event.subject))
@@ -77,10 +104,10 @@ module ApplicationHelper
 
   def task_subject_label(subject)
     case subject
-    when Client then subject.display_name
+    when Client then client_label(subject)
     when Vehicle then subject.label
     when WorkOrder then t("work_orders.title", number: subject.number)
-    when Lead then "#{Lead.model_name.human}: #{subject.display_name}"
+    when Lead then "#{Lead.model_name.human}: #{can?(:view_clients) ? subject.display_name : t("clients.hidden")}"
     else subject.try(:display_name) || subject.to_s
     end
   end

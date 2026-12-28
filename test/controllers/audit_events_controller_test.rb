@@ -11,6 +11,7 @@ class AuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert AuditEvent.exists?(action: "view", subject: clients(:petrov), user: users(:advisor))
     patch client_path(clients(:petrov)), params: { client: { email: "new@example.com" } }
     assert_equal [ "email" ], AuditEvent.find_by!(action: "update", subject: clients(:petrov)).details["fields"]
+    users(:advisor).update!(export_data: true)
     get clients_path(format: :csv)
     assert_equal "clients", AuditEvent.find_by!(action: "export").details["file"]
     get print_work_order_path(work_orders(:open_order), doc: "act")

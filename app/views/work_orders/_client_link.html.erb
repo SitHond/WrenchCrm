@@ -1,0 +1,23 @@
+<% if ClientLink.enabled? && can?(:manage_orders) %>
+  <section class="card" id="client_link">
+    <h2><%= t("client_link.title") %></h2>
+    <% url = ClientLink.url_for(work_order) %>
+    <% if url && work_order.client_link_active? %>
+      <div class="inline-form" data-controller="copy">
+        <input type="text" readonly value="<%= url %>" class="link-field" data-copy-target="source" data-action="focus->copy#select" aria-label="<%= t("client_link.title") %>">
+        <button type="button" class="btn btn-primary" data-action="copy#copy" data-copy-done="<%= t("client_link.copied") %>"><%= t("client_link.copy") %></button>
+        <% if can?(:view_clients) && work_order.client.phone.present? %>
+          <%= link_to t("client_link.sms"), "sms:#{work_order.client.phone.gsub(/[^\d+]/, "")}?body=#{ERB::Util.url_encode(t("client_link.sms_text", number: work_order.number, url: url))}", class: "btn" %>
+        <% end %>
+        <%= link_to t("client_link.open"), url, target: "_blank", rel: "noopener", class: "btn" %>
+      </div>
+      <p class="hint"><%= t("client_link.hint", days: ClientLink::AVAILABLE_FOR.in_days.to_i) %></p>
+      <%= button_to t("client_link.revoke"), work_order_client_link_path(work_order), method: :delete, class: "link-button danger", form: { data: { turbo_confirm: t("client_link.revoke_confirm") } } %>
+    <% elsif work_order.client_link_active? %>
+      <p class="muted"><%= t("client_link.turned_off") %></p>
+      <%= button_to t("client_link.create"), work_order_client_link_path(work_order), class: "btn" %>
+    <% else %>
+      <p class="muted"><%= t("client_link.expired") %></p>
+    <% end %>
+  </section>
+<% end %>

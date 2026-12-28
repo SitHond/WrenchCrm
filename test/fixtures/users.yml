@@ -17,6 +17,7 @@ advisor:
 viewer:
   name: Viewer
   email_address: viewer@example.com
+  view_clients: true
   password_digest: <%= password_digest %>
 
 disabled:
@@ -32,3 +33,8 @@ accountant:
   password_digest: <%= password_digest %>
   manage_finance: true
   view_reports: true
+
+mechanic:
+  name: Mechanic
+  email_address: mechanic@example.com
+  password_digest: <%= password_digest %>

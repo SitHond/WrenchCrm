@@ -8,7 +8,7 @@
       <tr><td><%= ShopSetting.human_attribute_name(:inn) %> <%= @shop.inn %></td><td><%= ShopSetting.human_attribute_name(:kpp) %> <%= @shop.kpp %></td><td rowspan="2"><%= t("documents.invoice.account_short") %></td><td rowspan="2"><%= @shop.bank_account %></td></tr>
       <tr><td colspan="2"><%= @shop.legal_name.presence || @shop.display_name %><br><span class="small muted"><%= t("documents.invoice.payee") %></span></td></tr>
     </table>
-  <% else %>
+  <% elsif !@client_view %>
     <p class="no-print danger"><%= t("documents.invoice.no_bank_html", link: link_to(t("shop_settings.title"), edit_shop_settings_path)) %></p>
   <% end %>
 

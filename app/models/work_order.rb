@@ -1,5 +1,6 @@
 class WorkOrder < ApplicationRecord
   include VatDocument
+  include ClientApproval
 
   class StockShortage < StandardError
     attr_reader :lines
@@ -37,6 +38,7 @@ class WorkOrder < ApplicationRecord
   has_many :labor_lines, class_name: "WorkOrderLabor", dependent: :destroy
   has_many :part_lines, class_name: "WorkOrderPart", dependent: :destroy
   has_many :payments, -> { order(:paid_at) }, dependent: :restrict_with_error
+  has_many :files, -> { chronological }, class_name: "OrderFile", dependent: :destroy, inverse_of: :work_order
   has_many :notes, as: :notable, dependent: :destroy
   has_many :tasks, as: :subject, dependent: :destroy
   has_one :appointment, dependent: :nullify
@@ -60,7 +62,8 @@ class WorkOrder < ApplicationRecord
 
   scope :unfinished, -> { where(status: OPEN_STATUSES) }
   scope :recent_first, -> { order(created_at: :desc) }
-  scope :search, ->(query) {
+  # Without access to clients the search must not confirm whose name or phone it is.
+  scope :search, ->(query, by_client: true) {
     next all if query.blank?
 
     pattern = "%#{sanitize_sql_like(query.strip)}%"
@@ -68,7 +71,7 @@ class WorkOrder < ApplicationRecord
     plate = "%#{sanitize_sql_like(PlateNumber.normalize(query).to_s)}%"
     scope = joins(:vehicle, :client).where(<<~SQL.squish, q: pattern, p: plate)
       vehicles.plate_number ILIKE :p OR vehicles.plate_number ILIKE :q OR vehicles.vin ILIKE :q OR vehicles.make ILIKE :q OR vehicles.model ILIKE :q
-      OR clients.last_name ILIKE :q OR clients.company_name ILIKE :q OR clients.phone ILIKE :q
+      #{"OR clients.last_name ILIKE :q OR clients.company_name ILIKE :q OR clients.phone ILIKE :q" if by_client}
     SQL
     number.present? && number.length <= 18 ? scope.or(joins(:vehicle, :client).where(id: number.to_i)) : scope
   }
@@ -177,6 +180,20 @@ class WorkOrder < ApplicationRecord
 
   def balance
     total - paid_total
+  end
+
+  # Prepayment is fine for an estimate or an open order; a closed one can only pay off its debt.
+  def accepts_payments?
+    !cancelled? && (editable? || balance.positive?)
+  end
+
+  # Money at stake when the order leaves the shop's hands: a debt on handover, a deposit on cancellation.
+  def money_left_on(new_status)
+    case new_status.to_s
+    when "closed" then [ balance, 0 ].max
+    when "cancelled" then [ paid_total, 0 ].max
+    else 0
+    end
   end
 
   private

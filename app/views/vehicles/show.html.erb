@@ -10,7 +10,7 @@
 
 <p class="subtitle">
   <% if @vehicle.plate_number %><span class="plate"><%= @vehicle.plate_number %></span> · <% end %>
-  <%= link_to @vehicle.client.display_name, @vehicle.client %>, <%= @vehicle.client.phone %>
+  <%= client_link(@vehicle.client) %><%= ", #{@vehicle.client.phone}" if can?(:view_clients) && @vehicle.client.phone.present? %>
 </p>
 
 <div class="grid-2">
@@ -77,6 +77,17 @@
       <% end %>
     <% end %>
   </section>
+
+  <% if @documents.any? %>
+    <section class="card">
+      <h2><%= t("order_files.vehicle_documents") %></h2>
+      <ul class="list">
+        <% @documents.each do |file| %>
+          <li><%= link_to file.title, work_order_order_file_path(file.work_order_id, file), target: "_blank" %> <span class="muted small"><%= l(file.created_at.to_date) %></span></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
 
   <%= render "tasks/section", subject: @vehicle %>
   <%= render "notes/section", notable: @vehicle, notes: @notes %>

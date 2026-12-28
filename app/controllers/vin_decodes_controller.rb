@@ -5,7 +5,7 @@ class VinDecodesController < ApplicationController
     existing = nil if existing && existing.id.to_s == params[:vehicle_id].to_s
 
     render json: decoder.to_h.merge(
-      existing: existing && { label: existing.label, client: existing.client.display_name, url: vehicle_path(existing) }
+      existing: existing && { label: existing.label, client: helpers.client_label(existing.client), url: vehicle_path(existing) }
     )
   end
 end

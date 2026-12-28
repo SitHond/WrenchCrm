@@ -13,6 +13,7 @@ class VehiclesController < ApplicationController
     @appointments = @vehicle.appointments.upcoming.includes(:bay)
     @reminders = @vehicle.service_reminders.active.order(:due_on)
     @warranties = @vehicle.active_warranties
+    @documents = current_user.can_view_clients? ? OrderFile.vehicle_document.where(work_order: @vehicle.work_orders.reorder(nil)).with_attached_file.chronological : []
     @notes = @vehicle.notes.visible_to(current_user).recent_first.includes(:author)
   end
 

@@ -1,5 +1,6 @@
 <% editable = @work_order.editable? && can?(:manage_orders) %>
 <%= page_header t(@work_order.estimate? ? "work_orders.estimate_title" : "work_orders.title", number: @work_order.number) do %>
+  <% if can?(:view_clients) %>
   <details class="dropdown">
     <summary class="btn"><%= t("work_orders.print") %> ▾</summary>
     <div class="dropdown-menu">
@@ -8,6 +9,7 @@
       <% end %>
     </div>
   </details>
+  <% end %>
   <%= link_to t("edit"), edit_work_order_path(@work_order), class: "btn" if editable %>
   <%= button_to t("delete"), @work_order, method: :delete, class: "btn btn-danger",
         form: { data: { turbo_confirm: t("confirm") } } if can?(:delete_records) %>
@@ -19,9 +21,13 @@
   <% @work_order.warranty_claims.each do |claim| %><%= link_to t("warranty.claim_link", number: claim.number), claim, class: "badge warranty-badge" %><% end %>
   <% if can?(:manage_orders) %>
     <% @work_order.next_statuses.each do |status| %>
-      <%= button_to t("work_orders.transition.#{status}"), status_work_order_path(@work_order, status: status), method: :patch,
+      <% left = @work_order.money_left_on(status) %>
+      <% question = if left.positive? then t("work_orders.confirm_money.#{status}", amount: money(left))
+         elsif status == "cancelled" then t(@work_order.estimate? ? "work_orders.confirm_decline" : "work_orders.confirm_cancel")
+         end %>
+      <%= button_to t("work_orders.transition.#{status}"), status_work_order_path(@work_order, status: status, confirmed: (1 if left.positive?)), method: :patch,
             class: [ "btn", ("btn-primary" if status.in?(%w[ready closed accepted])), ("btn-danger" if status == "cancelled") ],
-            form: (status == "cancelled" ? { data: { turbo_confirm: t(@work_order.estimate? ? "work_orders.confirm_decline" : "work_orders.confirm_cancel") } } : {}) %>
+            form: (question ? { data: { turbo_confirm: question } } : {}) %>
     <% end %>
   <% end %>
 </div>
@@ -30,12 +36,23 @@
   <p class="flash flash-alert"><%= t("work_orders.pending_banner", count: @work_order.pending_lines.size, amount: money(@work_order.pending_total)) %></p>
 <% end %>
 
-<% unless @work_order.client.personal_data_consent? %>
+<% if can?(:view_clients) && !@work_order.client.personal_data_consent? %>
   <p class="flash flash-alert"><%= t("consents.order_warning_html", link: link_to(t("consents.print_short"), print_client_consents_path(@work_order.client, kind: "personal_data"), target: "_blank"), client: link_to(@work_order.client.display_name, client_path(@work_order.client, anchor: "consents"))) %></p>
 <% end %>
 
 <% if @work_order.estimate? %>
+  <% if @work_order.estimate_approved_by_client? %>
+    <p class="flash flash-notice"><%= t("client_link.estimate_approved", date: l(@work_order.client_approved_at, format: :short), amount: money(@work_order.client_approved_total)) %></p>
+  <% elsif @work_order.client_approved_at %>
+    <p class="flash flash-alert"><%= t("client_link.estimate_changed", date: l(@work_order.client_approved_at, format: :short), amount: money(@work_order.client_approved_total)) %></p>
+  <% end %>
   <p class="flash flash-notice"><%= t("work_orders.estimate_hint") %></p>
+<% end %>
+
+<% if @work_order.cancelled? && @work_order.paid_total.positive? %>
+  <p class="flash flash-alert"><%= t("work_orders.refund_due", amount: money(@work_order.paid_total)) %></p>
+<% elsif @work_order.closed? && @work_order.balance.positive? %>
+  <p class="flash flash-alert"><%= t("work_orders.debt_due", amount: money(@work_order.balance)) %></p>
 <% end %>
 
 <div class="grid-2">
@@ -46,8 +63,8 @@
       <%= detail_row Vehicle.human_attribute_name(:plate_number), (tag.span(@work_order.vehicle.plate_number, class: "plate") if @work_order.vehicle.plate_number) %>
       <%= detail_row Vehicle.human_attribute_name(:vin), (tag.span(@work_order.vehicle.vin, class: "mono") if @work_order.vehicle.vin) %>
       <%= detail_row WorkOrder.human_attribute_name(:mileage), (t("vehicles.km", count: number_with_delimiter(@work_order.mileage)) if @work_order.mileage) %>
-      <%= detail_row Client.model_name.human, link_to(@work_order.client.display_name, @work_order.client) %>
-      <%= detail_row Client.human_attribute_name(:phone), phone_link(@work_order.client.phone) %>
+      <%= detail_row Client.model_name.human, client_link(@work_order.client) %>
+      <%= detail_row Client.human_attribute_name(:phone), (phone_link(@work_order.client.phone) if can?(:view_clients)) %>
     </dl>
   </section>
 
@@ -131,36 +148,10 @@
     <%= render "work_orders/totals", work_order: @work_order %>
   </section>
 
-  <section class="card" id="payments">
-    <h2><%= Payment.model_name.human(count: 2) %></h2>
-    <% if @payments.any? %>
-      <ul class="list">
-        <% @payments.each do |payment| %>
-          <li>
-            <strong><%= money(payment.amount) %></strong>
-            <span><%= enum_label(Payment, :payment_method, payment.payment_method) %></span>
-            <span class="muted"><%= payment.cash_account&.name %> · <%= l(payment.paid_at, format: :short) %><%= " · #{payment.comment}" if payment.comment.present? %></span>
-            <% if can?(:manage_payments) %>
-              <%= button_to "×", work_order_payment_path(@work_order, payment), method: :delete, class: "link-button danger",
-                    title: t("delete"), form: { data: { turbo_confirm: t("confirm") } } %>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    <% else %>
-      <p class="muted"><%= t("payments.empty") %></p>
-    <% end %>
-    <% if can?(:manage_payments) && !@work_order.cancelled? && !@work_order.estimate? && @work_order.balance.positive? %>
-      <%= form_with model: [ @work_order, Payment.new ], class: "inline-form" do |form| %>
-        <%= form.number_field :amount, value: @work_order.balance, step: 0.01, class: "price", aria: { label: Payment.human_attribute_name(:amount) } %>
-        <%= form.select :payment_method, enum_options(Payment, :payment_method), {}, aria: { label: Payment.human_attribute_name(:payment_method) } %>
-        <%= form.collection_select :cash_account_id, CashAccount.active.ordered, :id, :name, { include_blank: t("sales.auto_account") }, aria: { label: CashAccount.model_name.human } %>
-        <%= form.text_field :comment, placeholder: Payment.human_attribute_name(:comment), aria: { label: Payment.human_attribute_name(:comment) } %>
-        <%= form.submit t("payments.add"), class: "btn btn-primary" %>
-      <% end %>
-    <% end %>
-  </section>
+  <%= render "work_orders/payments", work_order: @work_order, payments: @payments %>
 </div>
 
+<%= render "order_files/section", work_order: @work_order, files: @files %>
+<%= render "work_orders/client_link", work_order: @work_order %>
 <%= render "tasks/section", subject: @work_order %>
 <%= render "notes/section", notable: @work_order, notes: @notes %>

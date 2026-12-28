@@ -1,0 +1,45 @@
+<section class="card" id="payments">
+  <h2><%= Payment.model_name.human(count: 2) %></h2>
+  <% if payments.any? %>
+    <ul class="list">
+      <% payments.each do |payment| %>
+        <li>
+          <strong class="<%= "danger" if payment.refund? %>"><%= money(payment.amount) %></strong>
+          <% if payment.refund? %><span class="badge"><%= t("payments.refund_badge") %></span><% end %>
+          <span><%= enum_label(Payment, :payment_method, payment.payment_method) %></span>
+          <span class="muted"><%= payment.cash_account&.name %> · <%= l(payment.paid_at, format: :short) %><%= " · #{payment.comment}" if payment.comment.present? %></span>
+          <% if can?(:manage_payments) && can?(:delete_records) %>
+            <%= button_to "×", work_order_payment_path(work_order, payment), method: :delete, class: "link-button danger",
+                  title: t("delete"), form: { data: { turbo_confirm: t("payments.confirm_delete") } } %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="muted"><%= t("payments.empty") %></p>
+  <% end %>
+
+  <% if can?(:manage_payments) %>
+    <% if work_order.accepts_payments? %>
+      <%= form_with model: [ work_order, Payment.new ], class: "inline-form" do |form| %>
+        <%= form.number_field :amount, value: (work_order.balance if work_order.balance.positive?), min: 0.01, step: 0.01, required: true, class: "price", aria: { label: Payment.human_attribute_name(:amount) } %>
+        <%= form.select :payment_method, enum_options(Payment, :payment_method), {}, aria: { label: Payment.human_attribute_name(:payment_method) } %>
+        <%= form.collection_select :cash_account_id, CashAccount.active.ordered, :id, :name, { include_blank: t("sales.auto_account") }, aria: { label: CashAccount.model_name.human } %>
+        <%= form.text_field :comment, placeholder: Payment.human_attribute_name(:comment), aria: { label: Payment.human_attribute_name(:comment) } %>
+        <%= form.submit t(work_order.estimate? ? "payments.prepay" : "payments.add"), class: "btn btn-primary" %>
+      <% end %>
+    <% end %>
+    <% if work_order.paid_total.positive? %>
+      <details class="refund" <%= "open" if work_order.cancelled? %>>
+        <summary class="link-button"><%= t("payments.refund") %></summary>
+        <%= form_with url: refund_work_order_payments_path(work_order), scope: :payment, class: "inline-form", data: { turbo_confirm: t("payments.confirm_refund") } do |form| %>
+          <%= form.number_field :amount, value: (work_order.cancelled? ? work_order.paid_total : ([ -work_order.balance, 0 ].max.nonzero?)), min: 0.01, max: work_order.paid_total, step: 0.01, required: true, class: "price", aria: { label: Payment.human_attribute_name(:amount) } %>
+          <%= form.select :payment_method, enum_options(Payment, :payment_method), { selected: payments.reject(&:refund?).last&.payment_method }, aria: { label: Payment.human_attribute_name(:payment_method) } %>
+          <%= form.collection_select :cash_account_id, CashAccount.active.ordered, :id, :name, { include_blank: t("sales.auto_account") }, aria: { label: CashAccount.model_name.human } %>
+          <%= form.text_field :comment, required: true, placeholder: t("payments.refund_reason"), aria: { label: t("payments.refund_reason") } %>
+          <%= form.submit t("payments.refund_submit"), class: "btn btn-danger" %>
+        <% end %>
+      </details>
+    <% end %>
+  <% end %>
+</section>

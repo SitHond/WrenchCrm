@@ -15,6 +15,11 @@
       <span class="stat-value"><%= @due_reminders_count %></span><span class="stat-label"><%= t("dashboard.reminders") %></span>
     <% end %>
   <% end %>
+  <% if @debts && (@debts.total + @debts.refunds_total).positive? %>
+    <%= link_to debts_path, class: "stat" do %>
+      <span class="stat-value danger"><%= money(@debts.total) %></span><span class="stat-label"><%= t("dashboard.debts") %><%= " · #{t("dashboard.refunds", amount: money(@debts.refunds_total))}" if @debts.refunds_total.positive? %></span>
+    <% end %>
+  <% end %>
   <% if @estimates_count.positive? %>
     <%= link_to work_orders_path(status: "estimate"), class: "stat" do %>
       <span class="stat-value"><%= @estimates_count %></span><span class="stat-label"><%= t("dashboard.estimates") %></span>

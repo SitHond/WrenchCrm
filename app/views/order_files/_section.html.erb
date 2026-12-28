@@ -1,0 +1,50 @@
+<section class="card" id="files">
+  <h2><%= t("order_files.title") %></h2>
+  <% if files.any? %>
+    <div class="file-grid">
+      <% files.each do |file| %>
+        <% hidden = file.vehicle_document? && !can?(:view_clients) %>
+        <figure class="file-card">
+          <% if hidden %>
+            <span class="file-thumb file-icon">🔒</span>
+          <% else %>
+            <%= link_to work_order_order_file_path(work_order, file), target: "_blank", class: "file-thumb", data: { turbo: false } do %>
+              <% if file.image? %><%= image_tag work_order_order_file_path(work_order, file), alt: file.title, loading: "lazy" %><% else %><span class="file-icon">PDF</span><% end %>
+            <% end %>
+          <% end %>
+          <figcaption>
+            <span class="badge"><%= enum_label(OrderFile, :kind, file.kind) %></span>
+            <% if file.visible_to_client? && ClientLink.enabled? %><span class="badge status-ready"><%= t("order_files.client_sees") %></span><% end %>
+            <% if file.caption.present? %><div class="small"><%= file.caption %></div><% end %>
+            <div class="muted small"><%= l(file.created_at, format: :short) %><%= " · #{file.created_by.name}" if file.created_by %></div>
+            <% if can?(:manage_orders) %>
+              <div class="file-actions">
+                <% if ClientLink.enabled? %>
+                  <%= button_to t(file.visible_to_client? ? "order_files.hide" : "order_files.show"), work_order_order_file_path(work_order, file, visible_to_client: file.visible_to_client? ? 0 : 1), method: :patch, class: "link-button" %>
+                <% end %>
+                <% if work_order.editable? || can?(:delete_records) %>
+                  <%= button_to t("delete"), work_order_order_file_path(work_order, file), method: :delete, class: "link-button danger", form: { data: { turbo_confirm: t("confirm") } } %>
+                <% end %>
+              </div>
+            <% end %>
+          </figcaption>
+        </figure>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="muted"><%= t("order_files.empty") %></p>
+  <% end %>
+
+  <% if can?(:manage_orders) %>
+    <%= form_with url: work_order_order_files_path(work_order), multipart: true, class: "inline-form", data: { controller: "photo-upload", action: "submit->photo-upload#shrink" } do |form| %>
+      <%= form.file_field :files, multiple: true, required: true, include_hidden: false, accept: OrderFile::TYPES.join(","), data: { photo_upload_target: "input" }, aria: { label: t("order_files.choose") } %>
+      <%= form.select :kind, enum_options(OrderFile, :kind), {}, aria: { label: OrderFile.human_attribute_name(:kind) } %>
+      <%= form.text_field :caption, placeholder: OrderFile.human_attribute_name(:caption), aria: { label: OrderFile.human_attribute_name(:caption) } %>
+      <% if ClientLink.enabled? %>
+        <label class="check"><%= form.check_box :visible_to_client %> <%= t("order_files.show") %></label>
+      <% end %>
+      <%= form.submit t("order_files.upload"), class: "btn btn-primary" %>
+    <% end %>
+    <p class="hint"><%= t("order_files.hint") %></p>
+  <% end %>
+</section>

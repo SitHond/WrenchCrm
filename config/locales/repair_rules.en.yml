@@ -25,6 +25,7 @@ en:
       phone: "by phone"
       message: "by message"
       signature: "by signature"
+      online: "by the customer online"
     pending_banner: "Extra labor and parts await the customer's approval: %{count} worth %{amount}. They cannot be done without consent and stay out of totals and documents until approved."
     pending_approval_block: "Some lines are not approved by the customer. Approve or remove them before marking the order ready or handed over."
     totals:

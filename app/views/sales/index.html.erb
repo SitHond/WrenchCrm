@@ -20,7 +20,7 @@
           <tr>
             <td><%= link_to sale.number, sale %></td>
             <td><%= l(sale.sold_at, format: :short) %></td>
-            <td><%= sale.client&.display_name %></td>
+            <td><%= client_label(sale.client) if sale.client %></td>
             <td class="muted"><%= truncate(sale.lines.map(&:name).join(", "), length: 60) %></td>
             <td><%= enum_label(Sale, :payment_method, sale.payment_method) %></td>
             <td class="num"><%= money(sale.total) %></td>

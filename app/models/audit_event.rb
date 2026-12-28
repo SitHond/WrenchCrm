@@ -5,6 +5,7 @@ class AuditEvent < ApplicationRecord
     view create update destroy print export import
     consent_given consent_withdrawn anonymize
     user_update two_factor
+    payment refund payment_deleted client_approved
   ].freeze
 
   belongs_to :user, optional: true

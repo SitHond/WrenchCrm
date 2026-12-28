@@ -2,9 +2,11 @@ class WorkOrdersController < ApplicationController
   before_action :set_work_order, only: %i[ show edit update destroy print status ]
   require_permission :manage_orders, only: %i[ new create edit update status ]
   require_permission :delete_records, only: :destroy
+  # Printed documents carry the client's name, phone and address.
+  require_permission :view_clients, only: :print
 
   def index
-    scope = WorkOrder.search(params[:q]).includes(:client, :vehicle, :mechanic, :labor_lines, :part_lines)
+    scope = WorkOrder.search(params[:q], by_client: current_user.can_view_clients?).includes(:client, :vehicle, :mechanic, :labor_lines, :part_lines)
     scope = scope.joins(:client).where(clients: { ad_source_id: params[:ad_source_id] }) if params[:ad_source_id].present?
     scope = case params[:status]
     when "all" then scope
@@ -14,12 +16,16 @@ class WorkOrdersController < ApplicationController
     respond_to do |format|
       format.html { @pagy, @work_orders = pagy(scope.recent_first, limit: 25) }
       format.csv do
+        require_permission(:export_data)
+        next if performed?
+
+        see_clients = current_user.can_view_clients?
         attr = ->(name) { WorkOrder.human_attribute_name(name) }
         send_csv("work-orders", [ "№", attr[:created_at], attr[:status], Client.model_name.human, Client.human_attribute_name(:phone),
                                   Vehicle.model_name.human, Vehicle.human_attribute_name(:plate_number), attr[:mechanic],
                                   t("work_orders.totals.labor"), t("work_orders.totals.parts"), attr[:total], t("work_orders.totals.paid") ],
                  scope.recent_first.includes(:payments).map { |o|
-                   [ o.number, o.created_at, helpers.enum_label(WorkOrder, :status, o.status), o.client.display_name, o.client.phone,
+                   [ o.number, o.created_at, helpers.enum_label(WorkOrder, :status, o.status), helpers.client_label(o.client), (o.client.phone if see_clients),
                      o.vehicle.title, o.vehicle.plate_number, o.mechanic&.name, o.labor_total, o.parts_total, o.total, o.paid_total ]
                  })
       end
@@ -36,6 +42,7 @@ class WorkOrdersController < ApplicationController
     @labor_lines = @work_order.labor_lines.includes(performers: :employee).order(:created_at)
     @part_lines = @work_order.part_lines.order(:created_at)
     @payments = @work_order.payments
+    @files = @work_order.files.with_attached_file
     @notes = @work_order.notes.visible_to(current_user).recent_first.includes(:author)
   end
 
@@ -76,7 +83,14 @@ class WorkOrdersController < ApplicationController
   end
 
   def status
-    @work_order.change_status!(params.expect(:status))
+    status = params.expect(:status)
+    left = @work_order.next_statuses.include?(status) ? @work_order.money_left_on(status) : 0
+    if left.positive? && params[:confirmed] != "1"
+      return redirect_to(@work_order, alert: t("work_orders.money_left.#{status}", number: @work_order.number, amount: helpers.money(left)))
+    end
+
+    @work_order.change_status!(status)
+    audit(:update, @work_order, status: status, money_left: left.to_d.to_s("F")) if left.positive?
     redirect_to @work_order, notice: t("work_orders.status_changed", status: helpers.enum_label(WorkOrder, :status, @work_order.status))
   rescue WorkOrder::PendingApproval
     redirect_to @work_order, alert: t("work_orders.pending_approval_block")

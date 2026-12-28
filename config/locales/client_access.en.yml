@@ -1,0 +1,134 @@
+en:
+  nav:
+    debts: "Client debts"
+  dashboard:
+    debts: "client debts"
+    refunds: "to refund %{amount}"
+  clients:
+    hidden: "Client hidden"
+  payments:
+    prepay: "Take prepayment"
+    prepaid: "Prepayment received."
+    not_accepted: "Can't take this payment: the amount must be above zero, and the order must not be cancelled or fully paid."
+    refund: "Refund money"
+    refund_submit: "Record refund"
+    refund_badge: "Refund"
+    refund_reason: "Reason for the refund"
+    refund_reason_needed: "Enter the reason for the refund."
+    refund_limit: "You can refund from 0.01 to %{amount}."
+    refunded: "Refund of %{amount} recorded."
+    confirm_refund: "Record the refund? The amount leaves the cash account."
+    confirm_delete: "Delete this payment record? Only do this to fix a mistake: if money went back to the client, record a refund."
+    delete_blocked: "This payment can't be deleted: it has already been refunded."
+  finance:
+    operation_comments:
+      refund: "Refund for work order #%{number}"
+  work_orders:
+    confirm_money:
+      closed: "The order isn't fully paid, %{amount} is due. Hand the car over on credit?"
+      cancelled: "%{amount} has been paid for this order. Cancel it? The money will have to be returned to the client."
+    money_left:
+      closed: "Order #%{number} was not handed over: %{amount} is due. Take the payment or confirm the handover on credit on this page."
+      cancelled: "Order #%{number} was not cancelled: %{amount} has been paid for it. Confirm the cancellation on this page."
+    refund_due: "The order is cancelled, but the client's money is still here. To refund: %{amount}."
+    debt_due: "The car was handed over on credit. Still due: %{amount}."
+  debts:
+    title: "Client debts"
+    debtors: "Debtors"
+    debt: "Debt"
+    total: "owed by clients"
+    refunds: "Return to clients"
+    refunds_total: "to be refunded"
+    to_refund: "To refund"
+    none: "Every handed-over order is paid."
+    no_refunds: "Nothing to refund."
+  order_files:
+    title: "Photos and files"
+    empty: "No files yet."
+    choose: "Choose files"
+    upload: "Upload"
+    hint: "JPEG, PNG, WebP or PDF up to 15 MB, up to 20 files at a time. \"Damage at intake\" photos are printed on the intake form."
+    saved:
+      one: "%{count} file uploaded."
+      other: "%{count} files uploaded."
+    too_many: "You can upload up to %{count} files at a time."
+    deleted: "File deleted."
+    locked: "The order is closed: only a user who can delete records can remove the file."
+    client_sees: "Client sees it"
+    show: "Show to client"
+    hide: "Hide from client"
+    vehicle_documents: "Vehicle documents"
+    damage_photos: "Damage photos"
+  client_link:
+    title: "Client page"
+    turned_off: "The client can follow the repair, approve the estimate and get documents through a secret link."
+    create: "Create link"
+    created: "Link created, send it to the client."
+    copy: "Copy"
+    copied: "Copied"
+    open: "Open"
+    sms: "Send SMS"
+    sms_text: "Your work order #%{number}: %{url}"
+    hint: "Anyone with the link can open the page: it shows the status, estimate, documents and vehicle history. It closes %{days} days after handover."
+    revoke: "Turn the link off"
+    revoke_confirm: "Turn the link off? The address sent to the client will stop working."
+    revoked: "Link turned off."
+    expired: "The page has expired."
+    no_domain: "The client page needs a connected domain."
+    estimate_approved: "The client approved the estimate online on %{date} for %{amount}. Work can start."
+    estimate_changed: "The client approved the estimate online on %{date} for %{amount}, but it has changed since. Ask them to approve it again."
+  client_page:
+    promised: "Planned completion: %{date}."
+    ready: "Your car is ready for pickup."
+    closed: "The car was handed over on %{date}."
+    extra_title: "Your approval is needed"
+    extra_text: "The mechanic suggests extra labor and parts. Tick what you agree to. Nothing is done without your approval."
+    approve_selected: "Approve selected"
+    estimate_text: "Estimated cost: %{amount}. If everything is correct, approve the estimate."
+    approve: "Approve"
+    estimate_approved: "You approved the estimate on %{date} for %{amount}."
+    approved: "Thank you, your approval has been received."
+    changed: "The order changed while the page was open. Check it and approve again."
+    nothing_selected: "Nothing to approve: nothing is ticked or everything is already approved."
+    rate_limited: "Too many attempts. Wait a few minutes."
+    documents: "Documents"
+    history: "Service history"
+    not_found: "Page unavailable"
+    not_found_hint: "The link is wrong, turned off or expired. Contact the shop."
+    task_estimate: "Client approved estimate #%{number}"
+    task_lines: "Client approved extra work in order #%{number}"
+  audit:
+    actions:
+      payment: "Payment"
+      refund: "Refund"
+      payment_deleted: "Payment deleted"
+      client_approved: "Approved by client"
+  activerecord:
+    models:
+      order_file: "File"
+    attributes:
+      user:
+        view_clients: "View clients and their contacts"
+        export_data: "Export clients and work orders to Excel (CSV)"
+      order_file:
+        file: "File"
+        kind: "File type"
+        caption: "Caption"
+    errors:
+      models:
+        order_file:
+          attributes:
+            file:
+              blank: "not chosen"
+              invalid: "must be JPEG, PNG, WebP or PDF"
+              too_large: "is over 15 MB"
+    enums:
+      cash_operation:
+        kind:
+          client_refund: "Refund to client"
+      order_file:
+        kind:
+          damage: "Damage at intake"
+          defect: "Defects found"
+          vehicle_document: "Vehicle papers"
+          other: "Other"

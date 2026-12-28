@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <title><%= [ content_for(:title), @shop.display_name ].compact.join(" — ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="referrer" content="same-origin">
+    <%= csrf_meta_tags %>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag :app %>
+  </head>
+  <body class="site site-theme-<%= site.theme %>">
+    <header class="site-header">
+      <div class="site-wrap site-header-row">
+        <span class="site-brand">
+          <% if site.logo.attached? %><%= image_tag rails_storage_proxy_path(site.logo), alt: "", class: "site-logo" %><% end %>
+          <span><%= @shop.display_name %></span>
+        </span>
+        <% if @shop.phone.present? %><a class="site-phone" href="tel:<%= @shop.phone.gsub(/[^\d+]/, "") %>"><%= @shop.phone %></a><% end %>
+      </div>
+    </header>
+    <main class="site-section site-wrap client-page">
+      <% if flash[:notice] %><div class="site-notice"><%= flash[:notice] %></div><% end %>
+      <% if flash[:alert] %><div class="site-error"><%= flash[:alert] %></div><% end %>
+      <%= yield %>
+    </main>
+    <footer class="site-footer">
+      <div class="site-wrap site-footer-row">
+        <div><strong><%= @shop.legal_name.presence || @shop.display_name %></strong><br><%= @shop.address %></div>
+      </div>
+    </footer>
+  </body>
+</html>

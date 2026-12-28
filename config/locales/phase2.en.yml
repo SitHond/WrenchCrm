@@ -8,7 +8,7 @@ en:
   work_orders:
     new_estimate: "New estimate"
     estimate_title: "Estimate #%{number}"
-    estimate_hint: "This is an estimate: stock stays untouched and payments are off. When the customer agrees, press “Customer approved” to turn it into a work order and take parts from stock."
+    estimate_hint: "This is an estimate: stock stays untouched, but you can take a prepayment. When the customer agrees, press “Customer approved” to turn it into a work order and take parts from stock."
     confirm_decline: "Did the customer decline the estimate?"
     stock_shortage: "Not enough in stock: %{parts}. Receive the parts or allow negative stock in settings."
     transition:

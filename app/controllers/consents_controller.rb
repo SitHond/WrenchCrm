@@ -1,4 +1,5 @@
 class ConsentsController < ApplicationController
+  require_permission :view_clients
   require_permission :manage_clients, except: :print
   before_action :set_client
 

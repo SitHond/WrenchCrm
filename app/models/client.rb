@@ -58,6 +58,9 @@ class Client < ApplicationRecord
       CashOperation.where(source_type: "Sale", source_id: sales.select(:id)).sum(:amount)
   end
 
+  # Handed-over orders still not paid in full.
+  def debt = Report::Debts.new(client: self).total
+
   def loyalty_tier
     LoyaltyTier.for_amount(total_spent) if discount_accumulative?
   end

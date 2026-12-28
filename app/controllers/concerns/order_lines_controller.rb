@@ -18,7 +18,7 @@ module OrderLinesController
 
   def approve
     line = lines.find(params[:id])
-    method = params[:approval_method].presence_in(line.class.approval_methods.keys)
+    method = params[:approval_method].presence_in(OrderLine::STAFF_APPROVAL_METHODS)
     return redirect_to(@work_order, alert: t("work_orders.approval_method_needed")) unless method
 
     line.approve!(method: method, note: params[:approval_note])

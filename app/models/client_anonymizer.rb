@@ -18,6 +18,9 @@ class ClientAnonymizer
         vehicle.update_columns(plate_number: nil, vin: nil, updated_at: Time.current)
         vehicle.service_reminders.active.update_all(status: ServiceReminder.statuses[:dismissed], updated_at: Time.current)
       end
+      # Photos and vehicle papers identify the owner; the customer's link stops working.
+      OrderFile.where(work_order: @client.work_orders).find_each(&:destroy)
+      @client.work_orders.update_all(public_token: nil, client_approved_ip: nil)
       @client.leads.each do |lead|
         lead.notes.delete_all
         lead.update_columns(name: nil, phone: "—", updated_at: Time.current)

@@ -5,11 +5,14 @@ module OrderLine
   # lines added once work has started need the customer's consent (ПП № 290).
   PRE_AGREED_STATUSES = %w[estimate accepted].freeze
 
+  # Ways staff can record; "online" is set only by the customer on their page.
+  STAFF_APPROVAL_METHODS = %w[in_person phone message signature].freeze
+
   included do
     belongs_to :work_order
     belongs_to :approved_by, class_name: "User", optional: true
 
-    enum :approval_method, { in_person: 0, phone: 1, message: 2, signature: 3 }, prefix: :approved
+    enum :approval_method, { in_person: 0, phone: 1, message: 2, signature: 3, online: 4 }, prefix: :approved
 
     before_create :pre_approve, if: -> { approved_at.nil? && (Current.importing || work_order.status.in?(PRE_AGREED_STATUSES)) }
 

@@ -1,4 +1,4 @@
-<% problems = @work_order.document_problems %>
+<% problems = @client_view ? [] : @work_order.document_problems %>
 <% if problems.any? %>
   <div class="no-print print-warning">
     <strong><%= t("documents.problems.title") %></strong>

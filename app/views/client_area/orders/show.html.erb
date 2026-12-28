@@ -1,0 +1,113 @@
+<% order = @work_order %>
+<% content_for :title, t(order.estimate? ? "work_orders.estimate_title" : "work_orders.title", number: order.number) %>
+<h1><%= content_for(:title) %></h1>
+<p class="client-vehicle"><%= order.vehicle.title %> <% if order.vehicle.plate_number %><span class="plate"><%= order.vehicle.plate_number %></span><% end %></p>
+
+<section class="site-card">
+  <p class="client-status"><%= status_badge(order) %></p>
+  <% if order.promised_at && order.unfinished? && !order.ready? %><p><%= t("client_page.promised", date: l(order.promised_at, format: :long)) %></p><% end %>
+  <% if order.ready? %><p><%= t("client_page.ready") %></p><% end %>
+  <% if order.closed_at %><p><%= t("client_page.closed", date: l(order.closed_at.to_date, format: :long)) %></p><% end %>
+</section>
+
+<% approved_labor = order.labor_lines.select(&:approved?).sort_by(&:id) %>
+<% approved_parts = order.part_lines.select(&:approved?).sort_by(&:id) %>
+<% pending = order.editable? ? order.pending_lines : [] %>
+
+<% if pending.any? %>
+  <section class="site-card client-approve">
+    <h2><%= t("client_page.extra_title") %></h2>
+    <p><%= t("client_page.extra_text") %></p>
+    <%= form_with url: approve_client_order_path(params[:token]) do |form| %>
+      <%= form.hidden_field :digest, value: @digest %>
+      <% pending.each do |line| %>
+        <label class="client-line">
+          <%= check_box_tag "line_ids[]", "#{line.model_name.element}-#{line.id}", true, id: nil %>
+          <span><%= line.name %> <span class="site-muted small">× <%= number(line.quantity) %></span></span>
+          <strong><%= money(line.total) %></strong>
+        </label>
+      <% end %>
+      <%= form.submit t("client_page.approve_selected"), class: "site-btn site-btn-lg" %>
+    <% end %>
+  </section>
+<% end %>
+
+<% if order.complaint.present? || order.diagnosis.present? || order.recommendations.present? %>
+  <section>
+    <% %i[complaint diagnosis recommendations].each do |field| %>
+      <% next if order.public_send(field).blank? %>
+      <h2><%= WorkOrder.human_attribute_name(field) %></h2>
+      <%= simple_format(h(order.public_send(field))) %>
+    <% end %>
+  </section>
+<% end %>
+
+<section>
+  <% if approved_labor.any? %><h2><%= t("work_orders.sections.labor") %></h2><%= render "client_area/orders/lines", lines: approved_labor %><% end %>
+  <% if approved_parts.any? %><h2><%= t("work_orders.sections.parts") %></h2><%= render "client_area/orders/lines", lines: approved_parts %><% end %>
+  <% if approved_labor.any? || approved_parts.any? %>
+    <%= render "work_orders/totals", work_order: order, print: true %>
+    <% unless order.cancelled? %>
+      <dl class="totals">
+        <dt><%= t("work_orders.totals.paid") %></dt><dd><%= money(order.paid_total) %></dd>
+        <% if order.balance.positive? %><dt><%= t("work_orders.totals.balance") %></dt><dd><%= money(order.balance) %></dd><% end %>
+      </dl>
+    <% end %>
+  <% end %>
+</section>
+
+<% if order.estimate? && (approved_labor.any? || approved_parts.any?) %>
+  <section class="site-card client-approve">
+    <% if order.estimate_approved_by_client? %>
+      <p><strong><%= t("client_page.estimate_approved", date: l(order.client_approved_at, format: :long), amount: money(order.client_approved_total)) %></strong></p>
+    <% else %>
+      <p><%= t("client_page.estimate_text", amount: money(order.total)) %></p>
+      <%= form_with url: approve_client_order_path(params[:token]) do |form| %>
+        <%= form.hidden_field :digest, value: @digest %>
+        <%= form.submit t("client_page.approve"), class: "site-btn site-btn-lg" %>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>
+
+<% if @files.any? %>
+  <section>
+    <h2><%= t("order_files.title") %></h2>
+    <div class="file-grid">
+      <% @files.each do |file| %>
+        <figure class="file-card">
+          <%= link_to client_order_file_path(params[:token], file), target: "_blank", class: "file-thumb" do %>
+            <% if file.image? %><%= image_tag client_order_file_path(params[:token], file), alt: file.title, loading: "lazy" %><% else %><span class="file-icon">PDF</span><% end %>
+          <% end %>
+          <figcaption class="small"><%= file.caption.presence || enum_label(OrderFile, :kind, file.kind) %></figcaption>
+        </figure>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% if client_documents.any? %>
+  <section>
+    <h2><%= t("client_page.documents") %></h2>
+    <% client_documents.each do |doc| %>
+      <%= link_to t("documents.names.#{doc}"), client_order_document_path(params[:token], doc), target: "_blank", class: "site-chip" %>
+    <% end %>
+  </section>
+<% end %>
+
+<% if @history.any? %>
+  <section>
+    <h2><%= t("client_page.history") %></h2>
+    <% @history.each do |past| %>
+      <details class="client-history">
+        <summary>
+          <%= l((past.closed_at || past.created_at).to_date, format: :long) %>
+          <% if past.mileage %> · <%= t("vehicles.km", count: number_with_delimiter(past.mileage)) %><% end %>
+          · <strong><%= money(past.total) %></strong>
+        </summary>
+        <%= render "client_area/orders/lines", lines: past.labor_lines.select(&:approved?).sort_by(&:id) + past.part_lines.select(&:approved?).sort_by(&:id) %>
+        <% if past.recommendations.present? %><p class="small"><strong><%= WorkOrder.human_attribute_name(:recommendations) %>:</strong> <%= past.recommendations %></p><% end %>
+      </details>
+    <% end %>
+  </section>
+<% end %>

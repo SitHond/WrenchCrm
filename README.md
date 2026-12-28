@@ -58,7 +58,9 @@ The project grew out of porting [ChurchCRM](https://github.com/ChurchCRM/CRM) to
 - **Labor and parts in an order**: from the catalog (price adjusted for complexity, e.g. “SUV”) or ad hoc and saved to the catalog, several mechanics per job with shares, customer-supplied parts without stock movement, separate discounts for labor and parts and a fixed ruble discount
 - **Printable documents**: work order, vehicle intake report (fuel, damage, contents), completion certificate, invoice with bank details and the amount in words
 - **Monthly calendar** and an **order board** with drag-and-drop between statuses
-- **Payments**: cash, card, bank transfer, partial payment, balance due
+- **Payments**: cash, card, bank transfer, prepayment on an estimate, partial payment, refunds with a reason and history, a list of debtors and money to return, a warning when a car is handed over on credit
+- **Photos and files** in a work order: damage at intake (printed on the intake form), defects, vehicle papers and other documents
+- **Client page** by a secret link (needs a domain): repair status, approval of the estimate and extra work, photos, documents, vehicle history
 - **Clients**: individuals and companies with a tax ID (INN), search by surname, phone, license plate or VIN, fixed or tiered loyalty discounts, marketing sources
 - **Vehicles**: make, model, year, VIN, license plate, mileage (updated from work orders), service history
 - **Appointments**: daily calendar by service bay, book by clicking a free slot, bay and mechanic availability checks, statuses “Booked → Confirmed → Arrived / No-show”, one click turns an appointment into a work order
@@ -79,7 +81,7 @@ The project grew out of porting [ChurchCRM](https://github.com/ChurchCRM/CRM) to
 - **Personal data (Russian Federal Law 152-FZ)**: separate consent for data processing and for marketing with a printable form and history, client anonymization on request and automatically after the retention period, an audit log (sign-ins, views, exports), two-factor sign-in, automatic sign-out, a public privacy policy, encrypted backups
 - **Shop settings** in the app: company details for documents, bank, work order terms, complexity levels, discount tiers, markups, categories
 - **Dashboard**: vehicles in progress by status, ready for pickup, overdue, revenue, parts running low
-- **Employees and users** with permissions: clients and vehicles, work orders, catalogs and stock, payments, finances and payroll, reports, deletion
+- **Employees and users** with permissions: view clients, export data, clients and vehicles, work orders, catalogs and stock, payments, finances and payroll, reports, deletion
 - Russian and English interface, dark theme that follows the system setting
 
 ## Installation
@@ -184,7 +186,8 @@ Production install with a domain and the shop website — details in [docs/produ
 
 Next:
 
-- [ ] Client service book, Telegram notifications (taking cross-border data transfer into account)
+- [x] Client page by link: status, approval, documents, vehicle history
+- [ ] Telegram notifications (taking cross-border data transfer into account)
 - [ ] One-click opt-out from marketing and excluding those who opted out (38-FZ) — consent is already recorded, needed before launching SMS and mailings
 - [ ] “Chestny Znak” labeling for oils and tires: codes on receipt, sale and in work orders
 - [ ] Signatory positions and certificate numbering (402-FZ), 1C data exchange

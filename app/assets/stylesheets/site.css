@@ -61,3 +61,21 @@ body.site a { color: var(--s-accent); }
   .site-slide { min-height: 300px; }
   .site-section { padding: 2rem 1rem; }
 }
+
+/* Customer's order page */
+.client-page { max-width: 760px; }
+.client-page h1 { font-size: 1.7rem; margin: 0 0 .3rem; }
+.client-page h2 { font-size: 1.2rem; margin: 1.5rem 0 .6rem; }
+.client-page .site-card { margin: 1rem 0; }
+.client-page .site-card h2 { margin-top: 0; }
+.client-page .site-notice, .client-page .site-error { margin-bottom: 1rem; }
+.client-vehicle { font-size: 1.1rem; margin: 0; }
+.client-status .badge { font-size: 1rem; padding: .25rem .8rem; }
+.client-approve { border: 2px solid var(--s-accent); }
+.client-line { display: flex; gap: .7rem; align-items: flex-start; padding: .5rem 0; border-bottom: 1px solid var(--s-border); }
+.client-line span:first-of-type { flex: 1; }
+.client-line input { margin-top: .4rem; width: 18px; height: 18px; }
+.client-approve .site-btn { margin-top: 1rem; }
+.client-history { border-bottom: 1px solid var(--s-border); padding: .6rem 0; }
+.client-history summary { cursor: pointer; }
+.client-page .file-thumb { background: var(--s-soft); border-color: var(--s-border); }

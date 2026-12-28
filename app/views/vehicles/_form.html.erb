@@ -8,7 +8,7 @@
   <%= render "shared/errors", record: vehicle %>
   <%= form.hidden_field :client_id if vehicle.new_record? %>
 
-  <p class="subtitle"><%= Client.model_name.human %>: <%= link_to vehicle.client.display_name, vehicle.client %></p>
+  <p class="subtitle"><%= Client.model_name.human %>: <%= client_link(vehicle.client) %></p>
 
   <fieldset>
     <div class="row">

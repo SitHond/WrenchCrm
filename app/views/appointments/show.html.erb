@@ -26,8 +26,8 @@
     <h2><%= t("work_orders.sections.vehicle") %></h2>
     <dl class="details">
       <%= detail_row Vehicle.model_name.human, link_to(@appointment.vehicle.label, @appointment.vehicle) %>
-      <%= detail_row Client.model_name.human, link_to(@appointment.client.display_name, @appointment.client) %>
-      <%= detail_row Client.human_attribute_name(:phone), phone_link(@appointment.client.phone) %>
+      <%= detail_row Client.model_name.human, client_link(@appointment.client) %>
+      <%= detail_row Client.human_attribute_name(:phone), (phone_link(@appointment.client.phone) if can?(:view_clients)) %>
     </dl>
   </section>
 

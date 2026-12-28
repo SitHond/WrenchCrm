@@ -1,4 +1,5 @@
 class NotesController < ApplicationController
+  before_action -> { require_permission(:view_clients) }, only: :create, if: -> { params[:client_id] || params[:lead_id] }
   before_action :set_notable, only: :create
   before_action :set_note, only: %i[ edit update destroy ]
 

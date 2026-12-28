@@ -4,7 +4,7 @@
 
 <p class="subtitle">
   <%= l(@sale.sold_at, format: :long) %> · <%= enum_label(Sale, :payment_method, @sale.payment_method) %> · <%= @sale.cash_account.name %>
-  <% if @sale.client %> · <%= link_to @sale.client.display_name, @sale.client %><% end %>
+  <% if @sale.client %> · <%= client_link(@sale.client) %><% end %>
   <% if @sale.created_by %> · <%= @sale.created_by.name %><% end %>
 </p>
 
